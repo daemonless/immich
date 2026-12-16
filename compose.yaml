@@ -210,7 +210,7 @@ x-daemonless:
       | Tag | Description | Best For |
       | :--- | :--- | :--- |
       | `latest` | Current stable release, built from the latest upstream Immich release. | Most users. |
-      | `beta` | Same image as `latest`. | Installs already set to `beta`. |
+      | `beta` | Beta release built from the newest upstream pre-release (v4.0.0-rc.2), or the same as `latest` once stable is newest. | Testing upcoming releases early. |
 
       Machine learning (`immich-ml`, set via `IMMICH_ML_TAG`) follows the same `latest` and `beta` tags.
 
