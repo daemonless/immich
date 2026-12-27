@@ -21,6 +21,18 @@ x-daemonless:
   upstream_url: https://github.com/immich-app/immich
   web_url: https://immich.app/
   type: stack
+  hardware:
+    gpu:
+      mode: optional
+      api:
+        - vaapi
+      vendors:
+        - intel
+        - amd
+      reason: "Hardware-accelerated VA-API video transcoding"
+      hint: "Enable VA-API in Immich under Administration -> Settings -> Video Transcoding Settings."
+      services:
+        - immich-server
 
   # Which service goes where when this stack is put on a network. The server
   # is the one people open; its database, cache and ML are not, and putting
@@ -219,6 +231,8 @@ x-daemonless:
       **PostgreSQL shared memory.** PostgreSQL wants System V IPC, which a jail does not get by default. The compose carries the annotation (`org.freebsd.jail.allow.sysvipc: "true"`, read by ocijail) and the director bundle ships `immich-postgres-template.conf` for the same reason.
 
       **Upgrading PostgreSQL 14 to 18.** Stop `immich_server` while leaving `immich_postgres` running, dump all databases (`podman exec immich_postgres pg_dumpall --clean --if-exists -U postgres > immich-pg14.sql`), stop the stack and move `${DB_DATA_LOCATION}` aside as a backup, set `database` to `ghcr.io/daemonless/immich-postgres:18`, start only `database` and restore (`sed "s/SELECT pg_catalog.set_config('search_path', '', false);/SELECT pg_catalog.set_config('search_path', 'public, pg_catalog', true);/g" immich-pg14.sql | podman exec -i immich_postgres psql --dbname=postgres -U postgres`, substituting your `DB_USERNAME` if changed), then start the full stack.
+
+      **Hardware video transcoding.** `immich-server` bundles `jellyfin-ffmpeg` with Intel (`libva-intel-media-driver`) and AMD (`mesa-dri`) VA-API drivers. With fjord, turn on **Use host GPU** during install or in Stack Settings (fjord passes `/dev/dri/renderD*` via OCI CDI on FreeBSD Podman or per-jail devfs rules on AppJail and sets `VIDEO_GID` automatically), then enable **VAAPI** under **Administration -> Settings -> Video Transcoding Settings**.
 
       **Machine learning.** `immich-ml` runs a FreeBSD-native onnxruntime on the CPU; there is no GPU acceleration on FreeBSD. Models (about 1 GB) download on first use into `/cache`, so the first start is slow and the rest are not.
 
