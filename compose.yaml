@@ -16,7 +16,7 @@ name: immich
 x-daemonless:
   title: Immich
   icon: ':simple-googlephotos:'
-  category: Photos & Media
+  category: Media & Photos
   description: High performance self-hosted photo and video management solution.
   upstream_url: https://github.com/immich-app/immich
   web_url: https://immich.app/
